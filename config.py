@@ -48,3 +48,8 @@ GAUSSIAN_SIGMA = 0
 # OCR_ENGINE = "EasyOCR"
 # CONFIDENCE_THRESHOLD = 0.5
 # TTS_ENGINE = "pyttsx3"
+
+# -----------------------------
+# Event Decision
+# -----------------------------
+CHANGE_THRESHOLD = 1
