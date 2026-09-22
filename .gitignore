@@ -11,6 +11,7 @@ __pycache__/
 
 # Outputs
 outputs/
+logs/
 
 # OS
 .DS_Store
