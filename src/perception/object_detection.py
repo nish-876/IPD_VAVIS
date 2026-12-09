@@ -1,3 +1,4 @@
+import threading
 from ultralytics import YOLO
 from config import YOLO_MODEL, CONFIDENCE_THRESHOLD, TRACKER_TYPE
 
@@ -9,12 +10,14 @@ class ObjectDetector:
     - Load a pretrained YOLO model
     - Run object tracking on consecutive frames (ByteTrack)
     - Return structured detection & tracking results (with persistent track_id)
+    - Thread-safe model inference & embedding extraction
     """
 
     def __init__(self, model_path=YOLO_MODEL, confidence_threshold=CONFIDENCE_THRESHOLD, tracker=TRACKER_TYPE):
         self.model = YOLO(model_path)
         self.confidence_threshold = confidence_threshold
         self.tracker = tracker
+        self.lock = threading.RLock()
 
     def detect_and_track(self, frame):
         """
@@ -24,27 +27,35 @@ class ObjectDetector:
         Returns:
             list: Structured detection & track results
         """
-        try:
-            results = self.model.track(
-                frame,
-                conf=self.confidence_threshold,
-                persist=True,
-                tracker=self.tracker,
-                verbose=False
-            )
-        except Exception:
-            # Fallback to standard detect if tracking fails
-            results = self.model(
-                frame,
-                conf=self.confidence_threshold,
-                verbose=False
-            )
+        with self.lock:
+            try:
+                results = self.model.track(
+                    frame,
+                    conf=self.confidence_threshold,
+                    persist=True,
+                    tracker=self.tracker,
+                    verbose=False
+                )
+            except Exception:
+                # Fallback to standard detect if tracking fails
+                try:
+                    results = self.model(
+                        frame,
+                        conf=self.confidence_threshold,
+                        verbose=False
+                    )
+                except Exception:
+                    return []
 
         detections = []
 
         for result in results:
+            # Defensive check: ensure result is a Results object with boxes attribute
+            if not hasattr(result, "boxes") or result.boxes is None:
+                continue
+
             boxes = result.boxes
-            if boxes is None or len(boxes) == 0:
+            if len(boxes) == 0:
                 continue
 
             for box in boxes:
@@ -67,6 +78,18 @@ class ObjectDetector:
                 })
 
         return detections
+
+    def embed(self, crop):
+        """
+        Thread-safe neural feature embedding extraction using the underlying YOLO model.
+        """
+        with self.lock:
+            if hasattr(self.model, "embed"):
+                try:
+                    return self.model.embed(crop)
+                except Exception:
+                    return None
+            return None
 
     def detect(self, frame):
         """

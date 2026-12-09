@@ -34,10 +34,22 @@ class Camera:
             bool: True if initialization succeeded, False otherwise.
         """
 
-        self.cap = cv2.VideoCapture(self.camera_index)
+        # Try configured camera index first, then fallback to other indices (0, 1, 2)
+        indices_to_try = [self.camera_index] + [i for i in range(4) if i != self.camera_index]
+        opened = False
+        for idx in indices_to_try:
+            # Prefer DirectShow on Windows for physical webcam capture
+            self.cap = cv2.VideoCapture(idx, cv2.CAP_DSHOW)
+            if not self.cap.isOpened():
+                self.cap = cv2.VideoCapture(idx)
 
-        if not self.cap.isOpened():
-            print(f"[ERROR] Unable to open camera {self.camera_index}")
+            if self.cap.isOpened():
+                self.camera_index = idx
+                opened = True
+                break
+
+        if not opened:
+            print(f"[ERROR] Unable to open camera on tested indices: {indices_to_try}")
             return False
 
         # Apply camera settings

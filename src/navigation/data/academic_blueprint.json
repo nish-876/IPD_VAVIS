@@ -1,0 +1,98 @@
+{
+  "building": "Academic Hall - Building 3",
+  "floor": 3,
+  "nodes": {
+    "entrance": {
+      "name": "Floor 3 Main Entrance",
+      "type": "entrance",
+      "landmarks": ["Stairwell A", "Elevator"]
+    },
+    "junction_1": {
+      "name": "Central Hallway Junction",
+      "type": "junction",
+      "landmarks": ["Notice Board", "Water Cooler"]
+    },
+    "room_301": {
+      "name": "Room 301 - Robotics Lab",
+      "type": "room",
+      "landmarks": ["Double Glass Door", "Room 301 Sign"]
+    },
+    "room_302": {
+      "name": "Room 302 - AI Research Lab",
+      "type": "room",
+      "landmarks": ["Smart Card Reader", "Room 302 Sign"]
+    },
+    "computer_lab": {
+      "name": "Computer Lab 3",
+      "type": "lab",
+      "landmarks": ["Heavy Wooden Door", "Lab 3 Sign"]
+    },
+    "junction_2": {
+      "name": "North Corridor Junction",
+      "type": "junction",
+      "landmarks": ["Fire Extinguisher"]
+    },
+    "library": {
+      "name": "Department Library",
+      "type": "facility",
+      "landmarks": ["Turnstile Entrance", "Library Sign"]
+    },
+    "restroom": {
+      "name": "Restroom",
+      "type": "facility",
+      "landmarks": ["Tactile Signage"]
+    }
+  },
+  "edges": [
+    {
+      "from": "entrance",
+      "to": "junction_1",
+      "distance_m": 8.0,
+      "direction": "straight",
+      "instruction": "Walk straight along the main corridor for 8 meters to the central junction."
+    },
+    {
+      "from": "junction_1",
+      "to": "room_301",
+      "distance_m": 6.0,
+      "direction": "turn_left",
+      "instruction": "Turn left and walk 6 meters; Room 301 will be on your right."
+    },
+    {
+      "from": "junction_1",
+      "to": "room_302",
+      "distance_m": 12.0,
+      "direction": "straight",
+      "instruction": "Continue straight for 12 meters; Room 302 is directly ahead on your right."
+    },
+    {
+      "from": "junction_1",
+      "to": "junction_2",
+      "distance_m": 15.0,
+      "direction": "turn_right",
+      "instruction": "Turn right and walk 15 meters to the north corridor junction."
+    },
+    {
+      "from": "junction_2",
+      "to": "computer_lab",
+      "distance_m": 7.0,
+      "direction": "turn_left",
+      "instruction": "Turn left and walk 7 meters; Computer Lab is on your left."
+    },
+    {
+      "from": "junction_2",
+      "to": "library",
+      "distance_m": 10.0,
+      "direction": "straight",
+      "instruction": "Walk straight for 10 meters; the Department Library is directly ahead."
+    },
+    {
+      "from": "junction_2",
+      "to": "restroom",
+      "distance_m": 5.0,
+      "direction": "turn_right",
+      "instruction": "Turn right and walk 5 meters; the Restroom entrance is on your left."
+    }
+  ]
+}
+
