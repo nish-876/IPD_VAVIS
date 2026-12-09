@@ -12,6 +12,7 @@ __pycache__/
 # Outputs
 outputs/
 logs/
+*.zip
 
 # OS
 .DS_Store

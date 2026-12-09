@@ -29,6 +29,7 @@ class SceneEvent:
     expires_at: float
     message: str = ""
     is_valid: bool = True
+    person_name: Optional[str] = None
 
     @property
     def is_expired(self) -> bool:
@@ -73,6 +74,7 @@ class ChangeDetector:
 
         # 1. Check all active confirmed objects
         for obj in state_store.get_confirmed_objects():
+            p_name = getattr(obj, "person_name", None)
 
             # Case A: Object newly confirmed and not yet announced
             if not obj.is_announced:
@@ -93,7 +95,8 @@ class ChangeDetector:
                     confidence=obj.smoothed_confidence,
                     priority=priority,
                     timestamp=now,
-                    expires_at=now + self.ttl
+                    expires_at=now + self.ttl,
+                    person_name=p_name
                 ))
                 continue
 
@@ -116,12 +119,20 @@ class ChangeDetector:
                     confidence=obj.smoothed_confidence,
                     priority=priority,
                     timestamp=now,
-                    expires_at=now + self.ttl
+                    expires_at=now + self.ttl,
+                    person_name=p_name
                 ))
 
             # Case C: Proximity / Motion change (Approaching or Moving away)
             proximity = obj.check_proximity_change()
+            last_event_time = getattr(obj, "last_announced_time", 0.0)
+            last_event = getattr(obj, "last_announced_event", None)
+
             if proximity == "approaching":
+                # Suppress spamming if already announced approaching in the last 4 seconds
+                if last_event == EventType.OBJECT_APPROACHING and (now - last_event_time) < 4.0:
+                    continue
+
                 obj.last_announced_event = EventType.OBJECT_APPROACHING
                 obj.last_announced_time = now
 
@@ -137,9 +148,14 @@ class ChangeDetector:
                     confidence=obj.smoothed_confidence,
                     priority=priority,
                     timestamp=now,
-                    expires_at=now + self.ttl
+                    expires_at=now + self.ttl,
+                    person_name=p_name
                 ))
             elif proximity == "moving_away":
+                # Suppress spamming if already announced moving away in the last 6 seconds
+                if last_event == EventType.OBJECT_MOVING_AWAY and (now - last_event_time) < 6.0:
+                    continue
+
                 obj.last_announced_event = EventType.OBJECT_MOVING_AWAY
                 obj.last_announced_time = now
 
@@ -155,7 +171,8 @@ class ChangeDetector:
                     confidence=obj.smoothed_confidence,
                     priority=priority,
                     timestamp=now,
-                    expires_at=now + self.ttl
+                    expires_at=now + self.ttl,
+                    person_name=p_name
                 ))
 
         # 2. Check pruned (lost) objects
@@ -165,6 +182,7 @@ class ChangeDetector:
             if lost_obj.is_announced:
                 self.event_counter += 1
                 priority = self.compute_priority(lost_obj.class_name, EventType.OBJECT_DISAPPEARED, lost_obj.position)
+                lost_p_name = getattr(lost_obj, "person_name", None)
 
                 events.append(SceneEvent(
                     event_id=f"evt_{self.event_counter}_{uuid.uuid4().hex[:6]}",
@@ -175,7 +193,8 @@ class ChangeDetector:
                     confidence=lost_obj.smoothed_confidence,
                     priority=priority,
                     timestamp=now,
-                    expires_at=now + self.ttl
+                    expires_at=now + self.ttl,
+                    person_name=lost_p_name
                 ))
 
         return events
